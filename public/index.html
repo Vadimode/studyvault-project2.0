@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyVault — конспекты, билеты и подготовка к сессии</title>
+<meta name="description" content="StudyVault — платформа и Telegram-бот для обмена конспектами и подготовки к сессии: каталог материалов, поиск, трекер билетов и режим самопроверки.">
+<link rel="stylesheet" href="styles.css?v=2">
+</head>
+<body>
+
+<div class="bg-glow" aria-hidden="true"></div>
+<div class="grid-overlay" aria-hidden="true"></div>
+
+<!-- ===================== HEADER ===================== -->
+<header class="nav" id="nav">
+  <div class="nav__inner container">
+    <a href="#top" class="brand" aria-label="StudyVault — на главную">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H19v14H6.5A2.5 2.5 0 0 0 4 20.5V6.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          <path d="M8 8.5h7M8 12h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="brand__text">Study<em>Vault</em></span>
+    </a>
+
+    <nav class="nav__links" aria-label="Основная навигация">
+      <a href="#features">Возможности</a>
+      <a href="#catalog">Каталог</a>
+      <a href="#upload">Загрузить</a>
+      <a href="#tracker">Трекер сессии</a>
+      <a href="#quizzes">Квизы</a>
+    </nav>
+
+    <div class="nav__actions">
+      <button class="btn btn--ghost" id="openAuth" type="button">Войти</button>
+      <div class="userchip" id="userChip" hidden>
+        <span class="userchip__avatar" id="userAvatar">U</span>
+        <span class="userchip__email" id="userEmail"></span>
+        <button class="userchip__exit" id="logoutBtn" type="button" title="Выйти">Выйти</button>
+      </div>
+      <a href="#upload" class="btn btn--primary">Начать</a>
+      <button class="nav__burger" id="burger" type="button" aria-label="Меню" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+  <div class="nav__mobile" id="mobileMenu" hidden>
+    <a href="#features">Возможности</a>
+    <a href="#catalog">Каталог</a>
+    <a href="#upload">Загрузить</a>
+    <a href="#tracker">Трекер сессии</a>
+    <a href="#quizzes">Квизы</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ===================== HERO ===================== -->
+  <section class="hero container">
+    <div class="hero__copy">
+      <span class="pill reveal">
+        <span class="pill__dot"></span>
+        MVP · СКФУ · Инициация проекта
+      </span>
+      <h1 class="reveal">
+        Конспекты, билеты и подготовка<br>
+        к сессии — <span class="grad">в одном месте</span>
+      </h1>
+      <p class="hero__lead reveal">
+        Учебные материалы теряются в общих чатах и хранятся у отдельных одногруппников.
+        StudyVault собирает конспекты, методички и ответы на билеты по курсам, предметам
+        и темам — с поиском, трекером подготовки и режимом самопроверки.
+      </p>
+
+      <div class="hero__cta reveal">
+        <a href="#catalog" class="btn btn--primary btn--lg">Открыть каталог</a>
+        <a href="#quizDemo" class="btn btn--outline btn--lg">Пройти демо-квиз</a>
+      </div>
+
+      <dl class="hero__stats reveal" id="heroStats">
+        <div>
+          <dt data-count="128">0</dt>
+          <dd>материалов в каталоге</dd>
+        </div>
+        <div>
+          <dt data-count="24">0</dt>
+          <dd>дисциплины</dd>
+        </div>
+        <div>
+          <dt data-count="6">0</dt>
+          <dd>семестров навигации</dd>
+        </div>
+        <div>
+          <dt data-count="5">0</dt>
+          <dd>функций MVP</dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="hero__visual reveal">
+      <div class="mock" role="img" aria-label="Макет интерфейса StudyVault">
+        <div class="mock__bar">
+          <span class="dot dot--red"></span>
+          <span class="dot dot--yellow"></span>
+          <span class="dot dot--green"></span>
+          <span class="mock__url">studyvault.app/catalog</span>
+        </div>
+        <div class="mock__body">
+          <aside class="mock__side">
+            <div class="mock__side-item is-active">Каталог</div>
+            <div class="mock__side-item">Трекер</div>
+            <div class="mock__side-item">Квизы</div>
+            <div class="mock__side-item">Загрузка</div>
+          </aside>
+          <div class="mock__content">
+            <div class="mock__search">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              <span>Поиск по предмету, тегам, ключевым словам…</span>
+            </div>
+            <div class="mock__chips">
+              <span class="chip chip--on">1 курс</span>
+              <span class="chip">2 курс</span>
+              <span class="chip">Программирование</span>
+              <span class="chip">Матанализ</span>
+            </div>
+            <div class="mock__cards">
+              <article class="mock__card">
+                <div class="mock__card-top"><span class="tag">Программирование</span><span class="mock__rate">★ 4.8</span></div>
+                <h4>Лекции по C++ · 1 семестр</h4>
+                <div class="mock__lines"><i></i><i></i><i class="short"></i></div>
+                <div class="mock__card-bottom"><span>42 страницы</span><span class="mock__pill">PDF</span></div>
+              </article>
+              <article class="mock__card">
+                <div class="mock__card-top"><span class="tag tag--alt">Матанализ</span><span class="mock__rate">★ 4.6</span></div>
+                <h4>Ответы на билеты · Коллоквиум</h4>
+                <div class="mock__lines"><i></i><i class="short"></i></div>
+                <div class="mock__card-bottom"><span>18 билетов</span><span class="mock__pill">DOCX</span></div>
+              </article>
+              <article class="mock__card">
+                <div class="mock__card-top"><span class="tag tag--alt2">Физика</span><span class="mock__rate">★ 4.9</span></div>
+                <h4>Шпаргалка: формулы и выводы</h4>
+                <div class="mock__lines"><i></i><i></i></div>
+                <div class="mock__card-bottom"><span>12 стр.</span><span class="mock__pill">PDF</span></div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="mock__badge mock__badge--a">
+        <strong id="mockProgress">62%</strong>
+        <span>готовность к сессии</span>
+      </div>
+      <div class="mock__badge mock__badge--b">
+        <span class="mock__badge-icon">✓</span>
+        <span>модерация пройдена</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ACCOUNT PANEL ===================== -->
+  <section class="section container" id="account" hidden>
+    <div class="account">
+      <div class="account__head">
+        <div class="account__who">
+          <span class="account__avatar" id="accountAvatar">U</span>
+          <div>
+            <span class="account__label">Личный кабинет</span>
+            <h2 id="accountEmail">—</h2>
+            <small>Прогресс хранится в браузере и подхватывается автоматически</small>
+          </div>
+        </div>
+        <button class="btn btn--outline" id="accountLogout" type="button">Выйти из аккаунта</button>
+      </div>
+
+      <div class="account__stats">
+        <div class="astat">
+          <span class="astat__value" id="statTickets">0</span>
+          <span class="astat__label">билетов отмечено</span>
+        </div>
+        <div class="astat">
+          <span class="astat__value" id="statPercent">0%</span>
+          <span class="astat__label">готовность к сессии</span>
+        </div>
+        <div class="astat">
+          <span class="astat__value" id="statSubjects">0</span>
+          <span class="astat__label">дисциплин в работе</span>
+        </div>
+        <div class="astat">
+          <span class="astat__value" id="statQuiz">—</span>
+          <span class="astat__label">лучший результат квиза</span>
+        </div>
+      </div>
+
+      <div class="account__actions">
+        <a href="#tracker" class="btn btn--primary">Продолжить трекер</a>
+        <a href="#quizzes" class="btn btn--outline">Пройти квиз</a>
+        <a href="#catalog" class="btn btn--ghost">К каталогу</a>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ===================== FEATURES ===================== -->
+  <section class="section container" id="features">
+    <div class="section__head reveal">
+      <span class="kicker">Возможности MVP</span>
+      <h2>Пять функций, которые закрывают боль подготовки</h2>
+      <p>Определены на этапе инициации проекта: ничего лишнего, только то, что реально
+        помогает студенту 1–2 курса перед зачётами и экзаменами.</p>
+    </div>
+
+    <div class="cards">
+      <article class="card reveal">
+        <div class="card__icon">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5V5.5Z" stroke="currentColor" stroke-width="1.6"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20" stroke="currentColor" stroke-width="1.6"/></svg>
+        </div>
+        <h3>Каталог конспектов и методичек</h3>
+        <p>Навигация по семестрам и дисциплинам: понятная структура вместо бесконечной ленты чата.</p>
+        <span class="card__num">01</span>
+      </article>
+
+      <article class="card reveal">
+        <div class="card__icon">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </div>
+        <h3>Загрузка своих материалов</h3>
+        <p>Пользователи добавляют конспекты и файлы, а староста или админ проходит базовую модерацию.</p>
+        <span class="card__num">02</span>
+      </article>
+
+      <article class="card reveal">
+        <div class="card__icon">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </div>
+        <h3>Быстрый поиск</h3>
+        <p>По ключевым словам, тегам и названию предмета — нужный файл находится за секунды.</p>
+        <span class="card__num">03</span>
+      </article>
+
+      <article class="card reveal">
+        <div class="card__icon">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" stroke="currentColor" stroke-width="1.6"/><path d="m7.5 12 3 3 6-6.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h3>Трекер подготовки к сессии</h3>
+        <p>Чек-лист выученных экзаменационных билетов с прогрессом — видно, что уже закрыто.</p>
+        <span class="card__num">04</span>
+      </article>
+
+      <article class="card reveal">
+        <div class="card__icon">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8.5h6.5V5H4v3.5Zm0 10.5h6.5v-3.5H4V19ZM13.5 19H20v-3.5h-6.5V19Zm0-10.5H20V5h-6.5v3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10.5 6.75h3M10.5 17.25h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </div>
+        <h3>Самопроверка: карточки</h3>
+        <p>Режим «вопрос — ответ» по ключевым понятиям дисциплины, чтобы вспомнить материал перед экзаменом.</p>
+        <span class="card__num">05</span>
+      </article>
+
+      <article class="card card--accent reveal">
+        <div class="card__icon">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 4 3 11l6.5 2.5L12 20l3-6 6-10Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        </div>
+        <h3>Telegram-бот</h3>
+        <p>Тот же каталог и трекер в привычном мессенджере — быстрый доступ между парами.</p>
+        <span class="card__num">06</span>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===================== CATALOG ===================== -->
+  <section class="section container" id="catalog">
+    <div class="section__head section__head--row reveal">
+      <div>
+        <span class="kicker">Каталог</span>
+        <h2>Материалы по дисциплинам</h2>
+        <p>Живой прототип: фильтры, поиск и теги работают прямо на странице.</p>
+      </div>
+      <div class="catalog__search">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <input type="search" id="catalogSearch" placeholder="Поиск: «дифференциал», «C++», «билеты»…" aria-label="Поиск материалов">
+      </div>
+    </div>
+
+    <div class="filters reveal">
+      <div class="filters__group" role="group" aria-label="Семестр">
+        <span class="filters__label">Семестр</span>
+        <div class="filters__chips" id="filterSemester">
+          <button class="fchip is-active" data-value="all" type="button">Все</button>
+          <button class="fchip" data-value="1" type="button">1</button>
+          <button class="fchip" data-value="2" type="button">2</button>
+          <button class="fchip" data-value="3" type="button">3</button>
+          <button class="fchip" data-value="4" type="button">4</button>
+        </div>
+      </div>
+      <div class="filters__group" role="group" aria-label="Дисциплина">
+        <span class="filters__label">Дисциплина</span>
+        <div class="filters__chips" id="filterSubject">
+          <button class="fchip is-active" data-value="all" type="button">Все</button>
+          <button class="fchip" data-value="Программирование" type="button">Программирование</button>
+          <button class="fchip" data-value="Матанализ" type="button">Матанализ</button>
+          <button class="fchip" data-value="Физика" type="button">Физика</button>
+          <button class="fchip" data-value="Базы данных" type="button">Базы данных</button>
+        </div>
+      </div>
+      <div class="filters__group" role="group" aria-label="Тип материала">
+        <span class="filters__label">Тип</span>
+        <div class="filters__chips" id="filterType">
+          <button class="fchip is-active" data-value="all" type="button">Все</button>
+          <button class="fchip" data-value="Конспект" type="button">Конспект</button>
+          <button class="fchip" data-value="Билеты" type="button">Билеты</button>
+          <button class="fchip" data-value="Методичка" type="button">Методичка</button>
+          <button class="fchip" data-value="Шпаргалка" type="button">Шпаргалка</button>
+        </div>
+      </div>
+      <button class="btn btn--ghost filters__reset" id="resetFilters" type="button">Сбросить</button>
+    </div>
+
+    <div class="catalog__meta">
+      <span id="catalogCount">…</span>
+      <div class="catalog__sort">
+        <label for="catalogSort">Сортировка</label>
+        <select id="catalogSort">
+          <option value="rating">по рейтингу</option>
+          <option value="new">сначала новые</option>
+          <option value="downloads">по популярности</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="catalog__grid" id="catalogGrid" aria-live="polite"></div>
+    <p class="empty" id="catalogEmpty" hidden>Ничего не найдено. Попробуйте изменить запрос или сбросить фильтры.</p>
+  </section>
+
+  <!-- ===================== UPLOAD ===================== -->
+  <section class="section container" id="upload">
+    <div class="split">
+      <div class="split__copy reveal">
+        <span class="kicker">Загрузка</span>
+        <h2>Делись конспектом — помогай потоку</h2>
+        <p>Загруженный материал проходит базовую модерацию старостой или администратором
+          и появляется в каталоге. Так в хранилище не попадает мусор, а полезные файлы
+          находят те, кому они нужны.</p>
+        <ul class="check-list">
+          <li><span>1</span> Заполни карточку: предмет, семестр, тема, теги.</li>
+          <li><span>2</span> Перетащи файл (PDF, DOCX, изображение).</li>
+          <li><span>3</span> Дождись статуса «модерация пройдена» — материал в каталоге.</li>
+        </ul>
+      </div>
+
+      <div class="upload-card reveal">
+        <form id="uploadForm" novalidate>
+          <div class="field">
+            <label for="upTitle">Название материала</label>
+            <input id="upTitle" name="title" type="text" placeholder="Например: Лекции по C++ · 1 семестр" required>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="upSubject">Дисциплина</label>
+              <select id="upSubject" name="subject" required>
+                <option value="">Выберите…</option>
+                <option>Программирование</option>
+                <option>Матанализ</option>
+                <option>Физика</option>
+                <option>Базы данных</option>
+                <option>Дискретная математика</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="upSemester">Семестр</label>
+              <select id="upSemester" name="semester" required>
+                <option value="">…</option>
+                <option>1</option><option>2</option><option>3</option><option>4</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="upTags">Теги <small>(через запятую)</small></label>
+            <input id="upTags" name="tags" type="text" placeholder="cpp, лекции, экзамен">
+          </div>
+
+          <div class="drop" id="drop" tabindex="0" role="button" aria-label="Выбрать или перетащить файл">
+            <input type="file" id="upFile" name="file" hidden accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.txt,.md">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <strong id="dropText">Перетащите файл сюда</strong>
+            <span>или нажмите, чтобы выбрать · до 25 МБ</span>
+          </div>
+
+          <label class="checkbox">
+            <input type="checkbox" id="upRules" required>
+            <span>Я подтверждаю, что материал не нарушает авторские права и правила платформы</span>
+          </label>
+
+          <button class="btn btn--primary btn--lg btn--block" type="submit">Отправить на модерацию</button>
+          <p class="form-note" id="uploadNote" role="status"></p>
+        </form>
+
+        <div class="upload-success" id="uploadSuccess" hidden>
+          <div class="upload-success__icon">✓</div>
+          <h3>Материал отправлен</h3>
+          <p id="uploadSuccessText"></p>
+          <button class="btn btn--outline" id="uploadAgain" type="button">Загрузить ещё</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TRACKER ===================== -->
+  <section class="section container" id="tracker">
+    <div class="section__head reveal">
+      <span class="kicker">Трекер сессии</span>
+      <h2>Чек-лист выученных билетов</h2>
+      <p>Отмечайте билеты по мере подготовки. Прогресс сохраняется в браузере, так что
+        можно закрыть страницу и вернуться позже.</p>
+    </div>
+
+    <div class="tracker reveal">
+      <div class="tracker__top">
+        <div class="tracker__progress">
+          <div class="ring" id="ring" style="--p:0">
+            <span id="ringValue">0%</span>
+          </div>
+          <div>
+            <strong id="trackedCount">0 из 12 билетов</strong>
+            <small>Готовность к экзамену</small>
+          </div>
+        </div>
+        <div class="tracker__select">
+          <label for="trackerSubject">Дисциплина</label>
+          <select id="trackerSubject">
+            <option value="Программирование">Программирование</option>
+            <option value="Матанализ">Матанализ</option>
+            <option value="Физика">Физика</option>
+            <option value="Базы данных">Базы данных</option>
+          </select>
+        </div>
+        <button class="btn btn--ghost" id="trackerReset" type="button">Сбросить прогресс</button>
+      </div>
+      <div class="tracker__list" id="trackerList"></div>
+    </div>
+  </section>
+
+  <!-- ===================== QUIZ ===================== -->
+  <section class="section container" id="quizzes">
+    <div class="section__head reveal" id="quizDemo">
+      <span class="kicker">Самопроверка</span>
+      <h2>Карточки «вопрос — ответ»</h2>
+      <p>Нажмите на карточку, чтобы увидеть ответ. В конце — счёт: сколько понятий
+        удалось вспомнить.</p>
+    </div>
+
+    <div class="quiz reveal">
+      <div class="quiz__bar">
+        <div class="quiz__progress"><i id="quizBar"></i></div>
+        <span id="quizCounter">1 / 6</span>
+      </div>
+
+      <div class="flashcard" id="flashcard" tabindex="0" role="button" aria-label="Показать ответ">
+        <div class="flashcard__inner">
+          <div class="flashcard__face flashcard__face--front">
+            <span class="flashcard__tag" id="quizTag">Программирование</span>
+            <p id="quizQuestion">Вопрос</p>
+            <span class="flashcard__hint">нажмите, чтобы показать ответ</span>
+          </div>
+          <div class="flashcard__face flashcard__face--back">
+            <span class="flashcard__tag flashcard__tag--ok">Ответ</span>
+            <p id="quizAnswer">Ответ</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="quiz__controls">
+        <button class="btn btn--outline" id="quizAgain" type="button">
+          <span class="ico">↺</span> Не вспомнил
+        </button>
+        <button class="btn btn--primary" id="quizKnow" type="button">
+          <span class="ico">✓</span> Знал ответ
+        </button>
+      </div>
+
+      <div class="quiz__done" id="quizDone" hidden>
+        <div class="quiz__done-score" id="quizScore">0</div>
+        <h3>Квиз завершён</h3>
+        <p id="quizDoneText"></p>
+        <button class="btn btn--primary" id="quizRestart" type="button">Пройти заново</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CTA ===================== -->
+  <section class="section container">
+    <div class="cta reveal">
+      <div class="cta__glow" aria-hidden="true"></div>
+      <h2>StudyVault — порядок вместо хаоса в чатах</h2>
+      <p>Прототип MVP по проекту команды «Cook &amp; CuckCode», ПР №2 «Инициация проекта
+        и командообразование», СКФУ, 2026.</p>
+      <div class="cta__actions">
+        <a href="#catalog" class="btn btn--primary btn--lg">Открыть каталог</a>
+        <a href="#upload" class="btn btn--outline btn--lg">Загрузить конспект</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="footer">
+  <div class="container footer__inner">
+    <div class="footer__brand">
+      <span class="brand__text">Study<em>Vault</em></span>
+      <p>Платформа и Telegram-бот для обмена конспектами и подготовки к сессии.</p>
+    </div>
+    <div class="footer__cols">
+      <div>
+        <h4>Продукт</h4>
+        <a href="#features">Возможности</a>
+        <a href="#catalog">Каталог</a>
+        <a href="#tracker">Трекер сессии</a>
+        <a href="#quizzes">Квизы</a>
+      </div>
+      <div>
+        <h4>Команда</h4>
+        <span>Ковалёв В. Е. — PM, аналитик</span>
+        <span>Рахманов Т. — разработчик, тестировщик</span>
+      </div>
+      <div>
+        <h4>Курс</h4>
+        <span>Дисциплина Б1.О.07</span>
+        <span>«Проектная деятельность»</span>
+        <span>Группа ПИЖ-б-о-26-1</span>
+      </div>
+    </div>
+  </div>
+  <div class="footer__bottom container">
+    <span>© 2026 StudyVault · учебный проект</span>
+    <span>Сделано как интерактивный прототип MVP</span>
+  </div>
+</footer>
+
+<!-- ===================== AUTH MODAL ===================== -->
+<div class="modal" id="authModal" hidden>
+  <div class="modal__backdrop" data-close></div>
+  <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <button class="modal__close" type="button" data-close aria-label="Закрыть">×</button>
+    <h3 id="authTitle">Вход в StudyVault</h3>
+    <p class="modal__lead">Войдите или создайте аккаунт, чтобы сохранять материалы и управлять своей подготовкой.</p>
+    <form id="authForm">
+      <div class="field">
+        <label for="authEmail">Электронная почта</label>
+        <input id="authEmail" type="email" placeholder="student@example.com" autocomplete="email" required>
+      </div>
+      <div class="field">
+        <label for="authPassword">Пароль</label>
+        <input id="authPassword" type="password" minlength="8" placeholder="Не менее 8 символов" autocomplete="current-password" required>
+      </div>
+      <div class="field">
+        <label for="authMode">Действие</label>
+        <select id="authMode"><option value="login">Войти</option><option value="register">Создать аккаунт</option></select>
+      </div>
+      <button class="btn btn--primary btn--block" type="submit">Продолжить</button>
+    </form>
+    <p class="form-note" id="authNote" role="status"></p>
+  </div>
+</div>
+
+<!-- ===================== TOASTS ===================== -->
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="app.js?v=2"></script>
+</body>
+</html>
