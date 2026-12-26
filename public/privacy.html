@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Политика обработки персональных данных — StudyVault</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .legal-wrap {
+      width: min(860px, calc(100% - 32px));
+      margin: 48px auto 72px;
+      position: relative;
+      z-index: 1;
+    }
+    .legal-card {
+      background: rgba(16, 23, 40, 0.9);
+      border: 1px solid var(--line-strong);
+      border-radius: 20px;
+      padding: 32px 36px;
+      box-shadow: var(--shadow);
+    }
+    .legal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .legal-card h1 {
+      font-size: clamp(1.4rem, 3.2vw, 2rem);
+      margin: 0 0 8px;
+      background: var(--grad);
+      background-clip: text;
+      color: transparent;
+    }
+    .legal-meta { color: var(--muted); font-size: 0.9rem; margin: 0 0 24px; }
+    .legal-card h2 {
+      font-size: 1.1rem;
+      color: var(--text);
+      margin: 22px 0 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--line);
+    }
+    .legal-card p, .legal-card li {
+      color: #c8d2ea;
+      font-size: 0.94rem;
+      line-height: 1.6;
+    }
+    .legal-card ul { padding-left: 20px; margin: 6px 0 12px; }
+    .legal-card code {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+    }
+    .legal-note {
+      margin-top: 22px;
+      padding: 12px 16px;
+      border-left: 3px solid var(--cyan);
+      background: rgba(53, 214, 255, 0.08);
+      border-radius: 0 10px 10px 0;
+      font-size: 0.88rem;
+      color: #cfe9ff;
+    }
+    @media (max-width: 600px) {
+      .legal-card { padding: 22px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow"></div>
+  <div class="grid-overlay"></div>
+  <main class="legal-wrap">
+    <article class="legal-card">
+      <div class="legal-top">
+        <a class="brand" href="/"><span class="brand__text">Study<em>Vault</em></span></a>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn btn--outline" href="/consent">Согласие на ПДн</a>
+          <a class="btn btn--ghost" href="/">← На главную</a>
+        </div>
+      </div>
+
+      <h1>Политика обработки персональных данных</h1>
+      <p class="legal-meta">Редакция от 26 декабря 2026 г. · В соответствии с Федеральным законом № 152-ФЗ «О персональных данных»</p>
+
+      <h2>1. Оператор и контакты</h2>
+      <p>Настоящая Политика определяет порядок обработки и защиты персональных данных пользователей платформы и Telegram-бота <strong>StudyVault 2.0</strong> (учебный проект команды «Cook &amp; CuckCode», СКФУ, группа ПИЖ-б-о-26-1).</p>
+      <p>По вопросам обработки, уточнения и удаления данных обращайтесь в Telegram: <a href="https://t.me/vad1mu6" target="_blank" rel="noopener noreferrer">@vad1mu6</a>.</p>
+
+      <h2>2. Какие данные обрабатываются</h2>
+      <p>Мы придерживаемся принципа минимизации данных и собираем только сведения, необходимые для работы сервиса:</p>
+      <ul>
+        <li><strong>При регистрации на сайте:</strong> электронная почта (<code>email</code>), пароль в виде криптографического хеша (<code>bcrypt</code>, исходный пароль не хранится), выбранная учебная группа (<code>group_id</code>), дата и время согласия (<code>pdn_consent_at</code>).</li>
+        <li><strong>При использовании Telegram-бота <code>@TheStudyVault_Bot</code>:</strong> числовой идентификатор Telegram (<code>telegram_id</code>), имя (<code>first_name</code>), никнейм (<code>username</code>, если указан), выбранная группа, дата согласия.</li>
+        <li><strong>Технические журналы безопасности:</strong> обезличенные записи действий (<code>audit_log</code>) для защиты от злоупотреблений и аудита модерации.</li>
+      </ul>
+      <p><strong>Мы не собираем:</strong> ФИО, номер телефона, паспортные данные, номер студенческого билета и платёжные реквизиты. В публичном каталоге почта авторов маскируется (например, <code>v***@mail.ru</code>).</p>
+
+      <h2>3. Цели обработки</h2>
+      <ul>
+        <li>регистрация, аутентификация и защита учётной записи;</li>
+        <li>подбор учебного плана и каталога материалов для учебной группы;</li>
+        <li>синхронизация прогресса подготовки и уведомления между сайтом и Telegram-ботом;</li>
+        <li>премодерация загружаемых материалов и обеспечение безопасности сервиса.</li>
+      </ul>
+
+      <h2>4. Правовое основание и отдельное согласие</h2>
+      <p>Обработка осуществляется на основании <a href="/consent">отдельного согласия пользователя</a> (ст. 9 ФЗ № 152-ФЗ в редакции № 156-ФЗ). Согласие оформляется отдельным пустым чекбоксом при регистрации на сайте и явной кнопкой подтверждения в Telegram-боте.</p>
+
+      <h2>5. Хранение, защита и локализация</h2>
+      <ul>
+        <li>Пароли хранятся исключительно в виде <code>bcrypt</code>-хеша; сессии защищены <code>HS256</code> JWT в <code>httpOnly</code> / <code>sameSite</code> cookie.</li>
+        <li>Применяются защита от CSRF, строгая политика CSP, ограничение частоты запросов (rate limiting) и проверка сигнатур загружаемых файлов.</li>
+        <li>При промышленной эксплуатации в РФ первичная запись и хранение базы данных размещаются на сервере на территории Российской Федерации (ч. 5 ст. 18 152-ФЗ).</li>
+        <li>Данные не продаются и не передаются третьим лицам, за исключением обработки запросов Telegram Bot API при работе бота.</li>
+      </ul>
+
+      <h2>6. Права пользователя и отзыв согласия</h2>
+      <p>Вы вправе получить информацию о своих данных, изменить выбранную группу, отвязать Telegram командой <code>/unlink</code> (или в личном кабинете), а также отозвать согласие и запросить удаление аккаунта, написав оператору (<a href="https://t.me/vad1mu6" target="_blank" rel="noopener noreferrer">@vad1mu6</a>).</p>
+
+      <div class="legal-note">
+        <strong>Статус проекта:</strong> StudyVault 2.0 является учебным проектом. Перед переходом к публичной эксплуатации с реальными пользователями оператор подаёт уведомление о начале обработки персональных данных в реестр Роскомнадзора (ч. 1 ст. 22 ФЗ № 152-ФЗ).
+      </div>
+    </article>
+  </main>
+</body>
+</html>

@@ -153,6 +153,7 @@ function ensureColumn(table, column, definition) {
 
 // Безопасные миграции существующих таблиц
 ensureColumn('users', 'group_id', 'INTEGER REFERENCES groups(id) ON DELETE SET NULL');
+ensureColumn('users', 'pdn_consent_at', 'TEXT');
 
 ensureColumn('materials', 'scope', "TEXT NOT NULL DEFAULT 'subject' CHECK(scope IN ('group','speciality','subject'))");
 ensureColumn('materials', 'group_id', 'INTEGER REFERENCES groups(id) ON DELETE SET NULL');
@@ -166,6 +167,7 @@ ensureColumn('materials', 'downloads', 'INTEGER NOT NULL DEFAULT 0');
 ensureColumn('telegram_profiles', 'role', "TEXT NOT NULL DEFAULT 'user' CHECK(role IN ('user','moderator','admin'))");
 ensureColumn('telegram_profiles', 'username', 'TEXT');
 ensureColumn('telegram_profiles', 'first_name', 'TEXT');
+ensureColumn('telegram_profiles', 'pdn_consent_at', 'TEXT');
 
 db.exec(`
 CREATE INDEX IF NOT EXISTS idx_groups_spec_level ON groups(speciality_id, level_code, enrollment_year);

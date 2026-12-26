@@ -35,9 +35,47 @@ const admins = new Set((process.env.TELEGRAM_ADMIN_IDS || '').split(',').map(x =
 
 const bot = new Bot(token);
 
-// Сохраняем имя/username Telegram-пользователя, чтобы в /admin было видно кого назначать модератором
+function hasPdnConsent(telegramId) {
+  const tgId = String(telegramId);
+  if (admins.has(tgId)) return true;
+  const row = db.prepare('SELECT pdn_consent_at FROM telegram_profiles WHERE telegram_id = ?').get(tgId);
+  return Boolean(row?.pdn_consent_at);
+}
+
+function grantPdnConsent(from) {
+  if (!from?.id) return;
+  const tgId = String(from.id);
+  db.prepare(`
+    INSERT INTO telegram_profiles (telegram_id, username, first_name, pdn_consent_at, updated_at)
+    VALUES (?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+    ON CONFLICT(telegram_id) DO UPDATE SET
+      username = COALESCE(excluded.username, telegram_profiles.username),
+      first_name = COALESCE(excluded.first_name, telegram_profiles.first_name),
+      pdn_consent_at = COALESCE(telegram_profiles.pdn_consent_at, CURRENT_TIMESTAMP),
+      updated_at = CURRENT_TIMESTAMP
+  `).run(tgId, from.username || null, from.first_name || null);
+  db.prepare('INSERT INTO audit_log(actor,action,details) VALUES(?,?,?)')
+    .run(`telegram:${tgId}`, 'pdn_consent_accepted', 'bot');
+}
+
+function buildConsentPromptText() {
+  return (
+    '🔒 Согласие на обработку персональных данных (152-ФЗ)\n\n' +
+    'Для работы бота StudyVault сохраняются только минимальные данные:\n' +
+    '• числовой Telegram ID\n' +
+    '• имя и @username (если указан)\n' +
+    '• выбранная учебная группа\n\n' +
+    'ФИО, телефон, паспорт и номер студбилета НЕ собираются.\n\n' +
+    `Политика ПДн: ${siteUrl}/privacy\n` +
+    `Отдельное согласие: ${siteUrl}/consent\n\n` +
+    'Нажмите кнопку ниже, чтобы подтвердить согласие и продолжить:'
+  );
+}
+
+// Сохраняем имя/username Telegram-пользователя только после согласия на обработку ПДн (или для админов из .env)
 function touchTelegramProfile(from) {
   if (!from?.id) return;
+  if (!hasPdnConsent(from.id)) return;
   db.prepare(`
     INSERT INTO telegram_profiles (telegram_id, username, first_name, updated_at)
     VALUES (?, ?, ?, CURRENT_TIMESTAMP)
@@ -342,11 +380,7 @@ async function consumeLinkCode(ctx, rawCode) {
   );
 }
 
-bot.command('start', async ctx => {
-  const startPayload = (ctx.match || '').trim();
-  if (startPayload.startsWith('link_')) {
-    return consumeLinkCode(ctx, startPayload.slice(5));
-  }
+async function sendWelcome(ctx) {
   const group = getUserGroup(ctx.from.id);
   const linked = getLinkedWebUser(ctx.from.id);
   const groupLine = group
@@ -366,11 +400,43 @@ bot.command('start', async ctx => {
     '/catalog — последние материалы (с приоритетом твоей группы)\n' +
     '/search <запрос> — поиск по предмету, теме, тегу или группе\n' +
     '/linkacc <код> — привязать аккаунт сайта\n' +
+    '/privacy — политика обработки ПДн (152-ФЗ)\n' +
     '/link — адрес сайта\n' +
     '/admin — панель администратора',
     group ? undefined : { reply_markup: buildGroupChoiceKeyboard() }
   );
+}
+
+bot.command('start', async ctx => {
+  const startPayload = (ctx.match || '').trim();
+  if (!hasPdnConsent(ctx.from.id)) {
+    const kb = new InlineKeyboard().text('✅ Согласен на обработку ПДн', 'pdn:accept');
+    return ctx.reply(buildConsentPromptText(), { reply_markup: kb });
+  }
+  if (startPayload.startsWith('link_')) {
+    return consumeLinkCode(ctx, startPayload.slice(5));
+  }
+  return sendWelcome(ctx);
 });
+
+bot.callbackQuery('pdn:accept', async ctx => {
+  grantPdnConsent(ctx.from);
+  await ctx.answerCallbackQuery({ text: 'Согласие сохранено' });
+  await ctx.editMessageText('✅ Согласие на обработку персональных данных сохранено.').catch(() => {});
+  return sendWelcome(ctx);
+});
+
+bot.command('privacy', ctx =>
+  ctx.reply(
+    '🔒 Обработка персональных данных (152-ФЗ)\n\n' +
+    'Бот сохраняет: Telegram ID, имя, @username и выбранную группу. ' +
+    'ФИО, телефон, паспорт и номер студбилета не собираются.\n\n' +
+    `Политика ПДн: ${siteUrl}/privacy\n` +
+    `Отдельное согласие: ${siteUrl}/consent\n\n` +
+    'Отвязать аккаунт сайта: /unlink\n' +
+    'Отозвать согласие и удалить данные: @vad1mu6'
+  )
+);
 
 bot.command('linkacc', async ctx => consumeLinkCode(ctx, ctx.match));
 
@@ -1299,6 +1365,7 @@ await bot.api.setMyCommands([
   { command: 'progress', description: 'Мой прогресс подготовки (общий с сайтом)' },
   { command: 'upload', description: 'Загрузить конспект или фото на модерацию' },
   { command: 'linkacc', description: 'Привязать аккаунт сайта по коду' },
+  { command: 'privacy', description: 'Политика обработки ПДн (152-ФЗ)' },
   { command: 'catalog', description: 'Последние материалы' },
   { command: 'search', description: 'Поиск по предметам и темам' },
   { command: 'link', description: 'Ссылка на сайт StudyVault' },

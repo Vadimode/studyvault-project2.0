@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Согласие на обработку персональных данных — StudyVault</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .legal-wrap {
+      width: min(860px, calc(100% - 32px));
+      margin: 48px auto 72px;
+      position: relative;
+      z-index: 1;
+    }
+    .legal-card {
+      background: rgba(16, 23, 40, 0.9);
+      border: 1px solid var(--line-strong);
+      border-radius: 20px;
+      padding: 32px 36px;
+      box-shadow: var(--shadow);
+    }
+    .legal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .legal-card h1 {
+      font-size: clamp(1.35rem, 3vw, 1.9rem);
+      margin: 0 0 8px;
+      background: var(--grad);
+      background-clip: text;
+      color: transparent;
+    }
+    .legal-meta { color: var(--muted); font-size: 0.9rem; margin: 0 0 22px; }
+    .legal-card p, .legal-card li {
+      color: #c8d2ea;
+      font-size: 0.94rem;
+      line-height: 1.62;
+    }
+    .legal-card ul { padding-left: 20px; margin: 8px 0 14px; }
+    .legal-card code {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+    }
+    .legal-box {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border: 1px solid var(--line-strong);
+      background: rgba(122, 92, 255, 0.08);
+      border-radius: 12px;
+      font-size: 0.9rem;
+    }
+    @media (max-width: 600px) {
+      .legal-card { padding: 22px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow"></div>
+  <div class="grid-overlay"></div>
+  <main class="legal-wrap">
+    <article class="legal-card">
+      <div class="legal-top">
+        <a class="brand" href="/"><span class="brand__text">Study<em>Vault</em></span></a>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn btn--outline" href="/privacy">Политика ПДн</a>
+          <a class="btn btn--ghost" href="/">← На главную</a>
+        </div>
+      </div>
+
+      <h1>Согласие на обработку персональных данных</h1>
+      <p class="legal-meta">Отдельный документ в соответствии со ст. 9 ФЗ № 152-ФЗ (в редакции ФЗ № 156-ФЗ)</p>
+
+      <p>Проставляя отметку в форме регистрации на сайте <strong>StudyVault 2.0</strong> или нажимая кнопку «Согласен на обработку ПДн» в Telegram-боте <code>@TheStudyVault_Bot</code>, я свободно, своей волей и в своём интересе даю согласие оператору учебного проекта StudyVault 2.0 (команда «Cook &amp; CuckCode», СКФУ, контакт: <a href="https://t.me/vad1mu6" target="_blank" rel="noopener noreferrer">@vad1mu6</a>) на обработку следующих моих персональных данных:</p>
+
+      <ul>
+        <li>адрес электронной почты (<code>email</code>) и хеш пароля;</li>
+        <li>выбранная учебная группа;</li>
+        <li>при использовании или привязке Telegram-бота: числовой <code>telegram_id</code>, никнейм (<code>username</code>) и имя (<code>first_name</code>).</li>
+      </ul>
+
+      <p><strong>Цели обработки:</strong> создание и защита учётной записи, подбор учебных планов и материалов по группе, сохранение прогресса подготовки к сессии, привязка Telegram-бота, премодерация загружаемых файлов и отправка служебных уведомлений.</p>
+
+      <p><strong>Способы обработки:</strong> автоматизированная и неавтоматизированная обработка, включая сбор, запись, систематизацию, накопление, хранение, уточнение, использование, блокирование и удаление данных.</p>
+
+      <p><strong>Срок действия:</strong> согласие действует с момента его предоставления до момента отзыва пользователем либо удаления учётной записи.</p>
+
+      <div class="legal-box">
+        <strong>Порядок отзыва согласия:</strong> вы можете в любой момент отозвать согласие, отвязав Telegram командой <code>/unlink</code> и направив запрос на удаление аккаунта оператору в Telegram: <a href="https://t.me/vad1mu6" target="_blank" rel="noopener noreferrer">@vad1mu6</a>. После получения запроса данные удаляются в соответствии с <a href="/privacy">Политикой обработки персональных данных</a>.
+      </div>
+    </article>
+  </main>
+</body>
+</html>

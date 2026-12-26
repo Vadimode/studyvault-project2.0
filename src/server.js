@@ -155,12 +155,14 @@ function audit(actor, action, details=''){ db.prepare('INSERT INTO audit_log(act
 app.post('/api/auth/register', (req,res) => {
  const email = String(req.body.email || '').trim().toLowerCase();
  const password = String(req.body.password || '');
+ const pdnConsent = req.body.pdn_consent === true || req.body.pdn_consent === 'true';
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 8) return res.status(400).json({error:'Укажите корректную почту и пароль от 8 символов'});
+ if(!pdnConsent) return res.status(400).json({error:'Необходимо дать отдельное согласие на обработку персональных данных'});
  try {
-  const result = db.prepare('INSERT INTO users(email,password_hash) VALUES(?,?)').run(email,bcrypt.hashSync(password,12));
+  const result = db.prepare('INSERT INTO users(email,password_hash,pdn_consent_at) VALUES(?,?,CURRENT_TIMESTAMP)').run(email,bcrypt.hashSync(password,12));
   const user = {id:Number(result.lastInsertRowid),email,role:'user'};
   res.cookie('sv_session',issueToken(user),{httpOnly:true,sameSite:'lax',secure:process.env.NODE_ENV==='production',maxAge:7*86400000});
-  audit(email,'register'); res.status(201).json({user});
+  audit(email,'register','pdn_consent_accepted'); res.status(201).json({user});
  } catch { res.status(409).json({error:'Пользователь с такой почтой уже существует'}); }
 });
 app.post('/api/auth/login',(req,res)=>{
@@ -890,6 +892,8 @@ app.patch('/api/admin/tg-staff/:telegramId',auth,admin,(req,res)=>{
 
 app.use(express.static(path.join(root,'public')));
 app.get('/admin',(req,res)=>res.sendFile(path.join(root,'public','admin.html')));
+app.get('/privacy',(_req,res)=>res.sendFile(path.join(root,'public','privacy.html')));
+app.get('/consent',(_req,res)=>res.sendFile(path.join(root,'public','consent.html')));
 app.get('/api/health',(_req,res)=>res.json({ok:true,service:'StudyVault'}));
 app.use((req,res,next)=>{ if(req.path.startsWith('/api/')) return res.status(404).json({error:'API endpoint не найден'}); next(); });
 app.use((req,res)=>res.status(404).sendFile(path.join(root,'public','404.html')));

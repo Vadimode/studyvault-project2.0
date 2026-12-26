@@ -1652,6 +1652,7 @@
     const authEmailWrap = $("#authEmailWrap"), authEmail = $("#authEmail");
     const authPasswordWrap = $("#authPasswordWrap"), authPassword = $("#authPassword"), authPasswordLabel = $("#authPasswordLabel");
     const authResetTokenWrap = $("#authResetTokenWrap"), authResetToken = $("#authResetToken");
+    const authConsentWrap = $("#authConsentWrap"), authConsent = $("#authConsent");
     let currentUser = null;
     let lastLinkCode = "";
 
@@ -1806,6 +1807,12 @@
       const mode = authMode ? authMode.value : "login";
       const isForgot = mode === "forgot";
       const isReset = mode === "reset";
+      const isRegister = mode === "register";
+      if (authConsentWrap) authConsentWrap.hidden = !isRegister;
+      if (authConsent) {
+        authConsent.required = isRegister;
+        if (!isRegister) authConsent.checked = false;
+      }
       if (authEmailWrap) authEmailWrap.hidden = isReset;
       if (authEmail) authEmail.required = !isReset;
       if (authResetTokenWrap) authResetTokenWrap.hidden = !isReset;
@@ -1957,8 +1964,17 @@
           toast('Пароль успешно сброшен', 'ok');
           return;
         }
+        if (mode === 'register' && authConsent && !authConsent.checked) {
+          authConsent.classList.add('is-invalid');
+          note.textContent = 'Необходимо дать отдельное согласие на обработку персональных данных.';
+          return;
+        }
+        if (authConsent) authConsent.classList.remove('is-invalid');
+        const payload = mode === 'register'
+          ? { email, password, pdn_consent: Boolean(authConsent && authConsent.checked) }
+          : { email, password };
         const response=await fetch('/api/auth/'+(mode==='register'?'register':'login'),{
-          method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})
+          method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)
         });
         const data=await response.json(); if(!response.ok) throw new Error(data.error||'Не удалось выполнить вход');
         currentUser=data.user; paint(); close(); toast(mode==='register'?'Аккаунт создан':'Вы вошли в StudyVault','ok');
