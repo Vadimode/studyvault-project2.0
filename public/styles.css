@@ -741,7 +741,7 @@ input, select, textarea { font: inherit; }
 .field-row { display: grid; grid-template-columns: 1.6fr 1fr; gap: 14px; }
 .field label { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
 .field label small { font-weight: 400; color: var(--muted-2); }
-.field input, .field select {
+.field input:not([type="checkbox"]), .field select {
   padding: 12px 15px;
   border: 1px solid var(--line);
   border-radius: 11px;
@@ -750,7 +750,7 @@ input, select, textarea { font: inherit; }
   outline: none;
   transition: border-color 0.22s, box-shadow 0.22s;
 }
-.field input:focus, .field select:focus {
+.field input:not([type="checkbox"]):focus, .field select:focus {
   border-color: var(--cyan);
   box-shadow: 0 0 0 4px rgba(53, 214, 255, 0.12);
 }
@@ -778,7 +778,9 @@ input, select, textarea { font: inherit; }
 .drop strong { font-size: 0.94rem; font-weight: 600; }
 .drop span { font-size: 0.78rem; color: var(--muted-2); }
 
-.checkbox { display: flex; gap: 11px; align-items: flex-start; margin-bottom: 20px; font-size: 0.82rem; color: var(--muted); cursor: pointer; }
+.checkbox { display: flex; gap: 11px; align-items: flex-start; margin-bottom: 20px; font-size: 0.82rem; line-height: 1.45; font-weight: 400; color: var(--muted); cursor: pointer; }
+.checkbox a { color: var(--cyan); text-decoration: underline; text-underline-offset: 2px; }
+.checkbox a:hover { color: var(--text); }
 .checkbox input {
   appearance: none;
   flex: none;
@@ -1082,7 +1084,7 @@ input, select, textarea { font: inherit; }
   margin: 0;
 }
 .modal__card select,
-.modal__card input {
+.modal__card input:not([type="checkbox"]) {
   width: 100%;
   max-width: 100%;
   min-width: 0;
