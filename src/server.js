@@ -65,6 +65,18 @@ app.use(helmet({
 app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 
+// Счётчик HTTP-запросов для Prometheus (/api/metrics)
+const httpRequestsTotal = new Map();
+app.use((req, res, next) => {
+  res.on('finish', () => {
+    if (req.path === '/api/metrics') return;
+    const statusClass = `${Math.floor(res.statusCode / 100)}xx`;
+    const key = `${req.method}|${statusClass}`;
+    httpRequestsTotal.set(key, (httpRequestsTotal.get(key) || 0) + 1);
+  });
+  next();
+});
+
 // Защита от CSRF: для изменяющих запросов проверяем Origin / Referer
 const publicOrigin = (() => {
   try { return process.env.PUBLIC_URL ? new URL(process.env.PUBLIC_URL).origin : null; }
@@ -907,6 +919,61 @@ app.get('/api/ready',(_req,res)=>{
  } catch {
   res.status(503).json({ok:false,db:'error',service:'StudyVault'});
  }
+});
+app.get('/api/metrics',(_req,res)=>{
+ let dbUp = 1;
+ let usersTotal = 0;
+ let botProfilesTotal = 0;
+ const matCounts = { pending: 0, approved: 0, rejected: 0 };
+ try {
+  db.prepare('SELECT 1').get();
+  usersTotal = db.prepare('SELECT COUNT(*) AS c FROM users').get().c;
+  botProfilesTotal = db.prepare('SELECT COUNT(*) AS c FROM telegram_profiles').get().c;
+  for (const r of db.prepare('SELECT status, COUNT(*) AS c FROM materials GROUP BY status').all()) {
+   if (r.status in matCounts) matCounts[r.status] = r.c;
+  }
+ } catch {
+  dbUp = 0;
+ }
+ const usage = getUploadsUsage(uploadDir);
+ const lines = [
+  '# HELP studyvault_up StudyVault HTTP process availability.',
+  '# TYPE studyvault_up gauge',
+  'studyvault_up 1',
+  '# HELP studyvault_db_up SQLite database reachability (1 = ok, 0 = error).',
+  '# TYPE studyvault_db_up gauge',
+  `studyvault_db_up ${dbUp}`,
+  '# HELP studyvault_uptime_seconds Process uptime in seconds.',
+  '# TYPE studyvault_uptime_seconds gauge',
+  `studyvault_uptime_seconds ${Math.round(process.uptime())}`,
+  '# HELP studyvault_memory_rss_bytes Resident set size memory in bytes.',
+  '# TYPE studyvault_memory_rss_bytes gauge',
+  `studyvault_memory_rss_bytes ${process.memoryUsage().rss}`,
+  '# HELP studyvault_users_total Total registered web users.',
+  '# TYPE studyvault_users_total gauge',
+  `studyvault_users_total ${usersTotal}`,
+  '# HELP studyvault_bot_profiles_total Total Telegram bot profiles.',
+  '# TYPE studyvault_bot_profiles_total gauge',
+  `studyvault_bot_profiles_total ${botProfilesTotal}`,
+  '# HELP studyvault_materials_total Materials count by moderation status.',
+  '# TYPE studyvault_materials_total gauge',
+  `studyvault_materials_total{status="pending"} ${matCounts.pending}`,
+  `studyvault_materials_total{status="approved"} ${matCounts.approved}`,
+  `studyvault_materials_total{status="rejected"} ${matCounts.rejected}`,
+  '# HELP studyvault_uploads_bytes Total bytes stored in uploads directory.',
+  '# TYPE studyvault_uploads_bytes gauge',
+  `studyvault_uploads_bytes ${usage.bytes}`,
+  '# HELP studyvault_uploads_limit_bytes Configured uploads quota in bytes.',
+  '# TYPE studyvault_uploads_limit_bytes gauge',
+  `studyvault_uploads_limit_bytes ${usage.limitBytes}`,
+  '# HELP studyvault_http_requests_total Total HTTP requests by method and status class.',
+  '# TYPE studyvault_http_requests_total counter'
+ ];
+ for (const [key, count] of httpRequestsTotal.entries()) {
+  const [method, statusClass] = key.split('|');
+  lines.push(`studyvault_http_requests_total{method="${method}",status="${statusClass}"} ${count}`);
+ }
+ res.set('Content-Type', 'text/plain; version=0.0.4; charset=utf-8').send(lines.join('\n') + '\n');
 });
 app.use((req,res,next)=>{ if(req.path.startsWith('/api/')) return res.status(404).json({error:'API endpoint не найден'}); next(); });
 app.use((req,res)=>res.status(404).sendFile(path.join(root,'public','404.html')));
