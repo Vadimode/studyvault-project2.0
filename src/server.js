@@ -894,7 +894,20 @@ app.use(express.static(path.join(root,'public')));
 app.get('/admin',(req,res)=>res.sendFile(path.join(root,'public','admin.html')));
 app.get('/privacy',(_req,res)=>res.sendFile(path.join(root,'public','privacy.html')));
 app.get('/consent',(_req,res)=>res.sendFile(path.join(root,'public','consent.html')));
-app.get('/api/health',(_req,res)=>res.json({ok:true,service:'StudyVault'}));
+app.get('/api/health',(_req,res)=>res.json({
+ ok:true,
+ service:'StudyVault',
+ version:process.env.APP_VERSION||'dev'
+}));
+app.get('/api/ready',(_req,res)=>{
+ try {
+  const row=db.prepare('SELECT 1 AS ok').get();
+  if(!row || row.ok!==1) throw new Error('DB check failed');
+  res.json({ok:true,db:'ok',service:'StudyVault',version:process.env.APP_VERSION||'dev'});
+ } catch {
+  res.status(503).json({ok:false,db:'error',service:'StudyVault'});
+ }
+});
 app.use((req,res,next)=>{ if(req.path.startsWith('/api/')) return res.status(404).json({error:'API endpoint не найден'}); next(); });
 app.use((req,res)=>res.status(404).sendFile(path.join(root,'public','404.html')));
 app.use((err,req,res,_next)=>{

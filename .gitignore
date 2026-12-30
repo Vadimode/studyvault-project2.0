@@ -5,4 +5,5 @@ data/*.db-shm
 data/*.db-wal
 uploads/*
 !uploads/.gitkeep
+backups/
 
