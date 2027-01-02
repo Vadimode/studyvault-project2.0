@@ -186,6 +186,7 @@ input, select, textarea { font: inherit; }
   color: var(--muted);
 }
 .nav__mobile a:hover { background: rgba(255, 255, 255, 0.06); color: var(--text); }
+.nav__mobile-auth { margin-top: 8px; }
 
 /* ============================ BUTTONS ============================ */
 .btn {
