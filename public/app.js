@@ -1639,6 +1639,7 @@
 
   function initAuth() {
     const modal = $("#authModal"), note = $("#authNote"), openBtn = $("#openAuth");
+    const mobileOpenAuth = $("#mobileOpenAuth");
     const chip = $("#userChip"), account = $("#account");
     const groupLabel = $("#profileGroupLabel"), groupClear = $("#profileGroupClear");
     const groupSearch = $("#profileGroupSearch"), groupResults = $("#profileGroupResults");
@@ -1708,7 +1709,7 @@
       const accountAdminLink = $("#accountAdminLink");
       if (adminLink) adminLink.hidden = !isStaff;
       if (accountAdminLink) accountAdminLink.hidden = !isStaff;
-      openBtn.hidden = logged; chip.hidden = !logged; account.hidden = !logged;
+      openBtn.hidden = logged; if (mobileOpenAuth) mobileOpenAuth.hidden = logged; chip.hidden = !logged; account.hidden = !logged;
       if (!logged) {
         sessionPanel.hidden = true;
         if (tgLinkBox) tgLinkBox.hidden = true;
@@ -1846,6 +1847,14 @@
     }
     function close(){modal.hidden=true;note.textContent='';}
     openBtn.addEventListener('click',open);
+    if (mobileOpenAuth) {
+      mobileOpenAuth.addEventListener('click', function () {
+        const menu = $("#mobileMenu"), burger = $("#burger");
+        if (menu) menu.hidden = true;
+        if (burger) burger.setAttribute("aria-expanded", "false");
+        open();
+      });
+    }
     if (authMode) authMode.addEventListener('change', syncAuthModeUi);
     modal.addEventListener('click',e=>{if(e.target.hasAttribute('data-close'))close();});
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)close();});
