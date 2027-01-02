@@ -45,7 +45,9 @@ if (process.env.NODE_ENV !== 'production' && secret.length < 48) {
 
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
+const isHttpsPublic = String(process.env.PUBLIC_URL || '').startsWith('https://');
 app.use(helmet({
+  hsts: isHttpsPublic ? undefined : false,
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
@@ -58,7 +60,8 @@ app.use(helmet({
       objectSrc: ["'none'"],
       baseUri: ["'self'"],
       formAction: ["'self'"],
-      frameAncestors: ["'none'"]
+      frameAncestors: ["'none'"],
+      upgradeInsecureRequests: isHttpsPublic ? [] : null
     }
   }
 }));
